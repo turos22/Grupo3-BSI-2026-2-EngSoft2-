@@ -106,4 +106,27 @@ class ParametrizacaoTest {
 
         assertEquals("GEG", jdbc.queryForObject("SELECT par_sigla FROM parametrizacao WHERE par_cod = 1", String.class));
     }
+
+    @Test
+    void tabelaApagadaEhRecriadaComOsValoresPadraoAoBuscar() throws Exception {
+        jdbc.execute("DROP TABLE parametrizacao");
+
+        mvc.perform(get("/parametrizacao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sigla").value("SIGG"))
+                .andExpect(jsonPath("$.nomeGrupo").value("Grupo de Escoteiros Guayporé 186º/SP"));
+
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM parametrizacao", Integer.class));
+    }
+
+    @Test
+    void alterarComATabelaApagadaRecriaEGrava() throws Exception {
+        jdbc.execute("DROP TABLE parametrizacao");
+
+        alterar("{\"sigla\":\"GEG\",\"nomeSistema\":\"Gestão do Grupo\",\"nomeGrupo\":\"Grupo Teste\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sigla").value("GEG"));
+
+        assertEquals("GEG", jdbc.queryForObject("SELECT par_sigla FROM parametrizacao WHERE par_cod = 1", String.class));
+    }
 }
