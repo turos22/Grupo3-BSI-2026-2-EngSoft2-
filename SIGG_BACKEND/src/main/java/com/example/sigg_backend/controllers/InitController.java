@@ -25,7 +25,8 @@ public class InitController {
         return SingletonDB.getConexao(dataSource);
     }
 
-    // Na subida, confere se a parametrização existe; se for a primeira vez (banco sem a linha), grava a padrão.
+    // Na subida, confere se a parametrização existe; se for a primeira vez (banco sem a tabela ou sem a linha),
+    // cria a tabela e grava a padrão.
     // Se o banco não responder, só avisa no log: o GET /parametrizacao tenta de novo a cada chamada.
     @Bean
     public ApplicationRunner parametrizacaoPadrao(Conexao conexao) {

@@ -5,8 +5,8 @@ import com.example.sigg_backend.db.util.Conexao;
 
 // Parametrização do sistema: nome, logo e informações do grupo, guardados no banco (tabela parametrizacao,
 // linha única) para que possam ser trocados sem mexer no código.
-// Se a linha não existir (primeira subida com banco novo, ou apagada direto no banco), o buscar a recria
-// com os valores padrão abaixo, os mesmos do Script_sql_v1.sql.
+// Se a tabela ou a linha não existirem (primeira subida com banco novo, ou apagadas direto no banco),
+// o buscar recria a tabela e grava a linha com os valores padrão abaixo, os mesmos do Script_sql_v1.sql.
 public class Parametrizacao {
 
     // Logo como data URL. ~700 mil caracteres em base64 ≈ 500 KB de imagem.
@@ -85,10 +85,12 @@ public class Parametrizacao {
         return null;
     }
 
-    // Devolve a parametrização do banco; se a linha não existir, grava a padrão e devolve ela.
-    // null só se o banco não responder (ou a tabela não existir).
+    // Devolve a parametrização do banco; se a tabela não existir, cria; se a linha não existir, grava a padrão
+    // e devolve ela. null só se o banco não responder.
     public Parametrizacao buscar(Conexao conexao) {
         ParametrizacaoDAO dao = new ParametrizacaoDAO();
+        if (!dao.existeTabela(conexao) && !dao.criarTabela(conexao))
+            return null;
         Parametrizacao atual = dao.get(conexao);
         if (atual == null && dao.gravar(conexao, padrao()))
             atual = dao.get(conexao);
