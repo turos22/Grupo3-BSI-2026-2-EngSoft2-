@@ -5,6 +5,8 @@ import com.example.sigg_backend.db.util.Conexao;
 
 // Parametrização do sistema: nome, logo e informações do grupo, guardados no banco (tabela parametrizacao,
 // linha única) para que possam ser trocados sem mexer no código.
+// Se a linha não existir (primeira subida com banco novo, ou apagada direto no banco), o buscar a recria
+// com os valores padrão abaixo, os mesmos do Script_sql_v1.sql.
 public class Parametrizacao {
 
     // Logo como data URL. ~700 mil caracteres em base64 ≈ 500 KB de imagem.
@@ -23,6 +25,21 @@ public class Parametrizacao {
     private String logo;
 
     public Parametrizacao() {
+    }
+
+    public static Parametrizacao padrao() {
+        Parametrizacao p = new Parametrizacao();
+        p.sigla = "SIGG";
+        p.nomeSistema = "Sistema Integrado de Gestão Guayporé";
+        p.slogan = "Sempre Alerta";
+        p.nomeGrupo = "Grupo de Escoteiros Guayporé 186º/SP";
+        p.endereco = "Cidade da Criança - Casa do Escoteiro, Rodovia Raposo Tavares, S/N, Km 561,5";
+        p.cidade = "Presidente Prudente";
+        p.estado = "SP";
+        p.telefone = "1839162262";
+        p.email = "contato@grupoescoteiroguaypore.com.br";
+        p.logo = null;
+        return p;
     }
 
     // Deixa os textos sem espaços nas pontas e troca texto vazio por null nos campos opcionais.
@@ -53,8 +70,8 @@ public class Parametrizacao {
             return "O endereço deve ter até 150 caracteres";
         if (cidade != null && cidade.length() > 50)
             return "A cidade deve ter até 50 caracteres";
-        if (estado != null && !estado.matches("[A-Z]{2}"))
-            return "O estado deve ser a sigla com 2 letras (ex.: SP)";
+        if (estado != null && !Uf.valida(estado))
+            return "O estado deve ser a sigla de uma UF válida (ex.: SP)";
         if (telefone != null && !telefone.matches("\\d{10,11}"))
             return "O telefone deve ter DDD + número (10 ou 11 dígitos)";
         if (email != null && (email.length() > 60 || !email.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")))
@@ -68,11 +85,20 @@ public class Parametrizacao {
         return null;
     }
 
+    // Devolve a parametrização do banco; se a linha não existir, grava a padrão e devolve ela.
+    // null só se o banco não responder (ou a tabela não existir).
     public Parametrizacao buscar(Conexao conexao) {
-        return new ParametrizacaoDAO().get(conexao);
+        ParametrizacaoDAO dao = new ParametrizacaoDAO();
+        Parametrizacao atual = dao.get(conexao);
+        if (atual == null && dao.gravar(conexao, padrao()))
+            atual = dao.get(conexao);
+        return atual;
     }
 
+    // Garante que a linha existe antes do UPDATE (senão ele não alteraria nada).
     public boolean alterar(Conexao conexao) {
+        if (buscar(conexao) == null)
+            return false;
         return new ParametrizacaoDAO().alterar(conexao, this);
     }
 
