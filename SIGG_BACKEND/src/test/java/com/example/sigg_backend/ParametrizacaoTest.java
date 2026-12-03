@@ -76,4 +76,34 @@ class ParametrizacaoTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.erro").value("O logo deve ser uma imagem PNG, JPG, WEBP ou GIF"));
     }
+
+    @Test
+    void ufQueNaoExisteEhRecusada() throws Exception {
+        alterar("{\"sigla\":\"SIGG\",\"nomeSistema\":\"X\",\"nomeGrupo\":\"Y\",\"estado\":\"XX\"}")
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro").value("O estado deve ser a sigla de uma UF válida (ex.: SP)"));
+    }
+
+    @Test
+    void linhaApagadaEhRecriadaComOsValoresPadraoAoBuscar() throws Exception {
+        jdbc.update("DELETE FROM parametrizacao");
+
+        mvc.perform(get("/parametrizacao"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sigla").value("SIGG"))
+                .andExpect(jsonPath("$.nomeGrupo").value("Grupo de Escoteiros Guayporé 186º/SP"));
+
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM parametrizacao", Integer.class));
+    }
+
+    @Test
+    void alterarComALinhaApagadaRecriaEGrava() throws Exception {
+        jdbc.update("DELETE FROM parametrizacao");
+
+        alterar("{\"sigla\":\"GEG\",\"nomeSistema\":\"Gestão do Grupo\",\"nomeGrupo\":\"Grupo Teste\"}")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sigla").value("GEG"));
+
+        assertEquals("GEG", jdbc.queryForObject("SELECT par_sigla FROM parametrizacao WHERE par_cod = 1", String.class));
+    }
 }

@@ -1,3 +1,5 @@
+import { UFS } from '@/data/utils/filtros'
+
 export interface DadosFormParametrizacao {
   sigla: string
   nomeSistema: string
@@ -31,8 +33,8 @@ export function validarParametrizacao(dados: DadosFormParametrizacao): ErrosPara
   opcional('endereco', 150)
   opcional('cidade', 50)
 
-  const estado = dados.estado.trim()
-  if (estado && !/^[A-Za-z]{2}$/.test(estado)) erros.estado = 'Use a sigla com 2 letras (ex.: SP).'
+  const estado = dados.estado.trim().toUpperCase()
+  if (estado && !UFS.includes(estado)) erros.estado = 'Escolha uma UF da lista.'
 
   const telefone = dados.telefone.replace(/\D/g, '')
   if (dados.telefone.trim() && !/^\d{10,11}$/.test(telefone))

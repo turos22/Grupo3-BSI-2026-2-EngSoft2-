@@ -6,11 +6,14 @@ import Stack from '@mui/material/Stack'
 import Typography from '@mui/material/Typography'
 import { BotaoCancelar, BotaoOk } from '@/components/formulario/Botoes'
 import CampoTexto from '@/components/formulario/CampoTexto'
+import CampoUf from '@/components/formulario/CampoUf'
 import IconeErro from '@/components/formulario/IconeErro'
 import { LOGO_PADRAO, useParametrizacao } from '@/data/contexts/ParametrizacaoContexto'
 import type Parametrizacao from '@/data/models/Parametrizacao'
 import { alterarParametrizacao, buscarParametrizacao } from '@/data/services/parametrizacao'
 import { mensagemDeErro } from '@/data/utils/erros'
+import { semDigitos } from '@/data/utils/filtros'
+import { mascaraTelefone } from '@/data/utils/formatadores'
 import {
   errosDoBackendParametrizacao,
   validarParametrizacao,
@@ -85,7 +88,7 @@ export default function PaginaParametrizacao() {
       endereco: p.endereco ?? '',
       cidade: p.cidade ?? '',
       estado: p.estado ?? '',
-      telefone: p.telefone ?? '',
+      telefone: mascaraTelefone(p.telefone ?? ''),
       email: p.email ?? '',
     })
     setLogo(p.logo)
@@ -209,7 +212,7 @@ export default function PaginaParametrizacao() {
 
         <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>Sistema</Typography>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' } }}>
-          <CampoTexto rotulo="Sigla" valor={dados.sigla} aoMudar={mudar('sigla')} erro={erros.sigla} tamanhoMaximo={20} obrigatorio desabilitado={carregando} />
+          <CampoTexto rotulo="Sigla" valor={dados.sigla} aoMudar={mudar('sigla')} filtro={(v) => v.toUpperCase()} erro={erros.sigla} tamanhoMaximo={20} obrigatorio desabilitado={carregando} />
           <CampoTexto rotulo="Nome do sistema" valor={dados.nomeSistema} aoMudar={mudar('nomeSistema')} erro={erros.nomeSistema} tamanhoMaximo={80} obrigatorio desabilitado={carregando} />
         </Box>
         <CampoTexto rotulo="Slogan" valor={dados.slogan} aoMudar={mudar('slogan')} erro={erros.slogan} tamanhoMaximo={50} desabilitado={carregando} ajuda="Aparece abaixo da sigla, no menu e no login" />
@@ -218,11 +221,11 @@ export default function PaginaParametrizacao() {
         <CampoTexto rotulo="Nome do grupo" valor={dados.nomeGrupo} aoMudar={mudar('nomeGrupo')} erro={erros.nomeGrupo} tamanhoMaximo={80} obrigatorio desabilitado={carregando} ajuda="Usado no cabeçalho dos recibos" />
         <CampoTexto rotulo="Endereço" valor={dados.endereco} aoMudar={mudar('endereco')} erro={erros.endereco} tamanhoMaximo={150} desabilitado={carregando} />
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '2fr 1fr' } }}>
-          <CampoTexto rotulo="Cidade" valor={dados.cidade} aoMudar={mudar('cidade')} erro={erros.cidade} tamanhoMaximo={50} desabilitado={carregando} />
-          <CampoTexto rotulo="UF" valor={dados.estado} aoMudar={(v) => mudar('estado')(v.toUpperCase())} erro={erros.estado} tamanhoMaximo={2} desabilitado={carregando} />
+          <CampoTexto rotulo="Cidade" valor={dados.cidade} aoMudar={mudar('cidade')} filtro={semDigitos} erro={erros.cidade} tamanhoMaximo={50} desabilitado={carregando} />
+          <CampoUf rotulo="UF" valor={dados.estado} aoMudar={mudar('estado')} erro={erros.estado} desabilitado={carregando} />
         </Box>
         <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' } }}>
-          <CampoTexto rotulo="Telefone (DDD + número)" tipo="tel" valor={dados.telefone} aoMudar={mudar('telefone')} erro={erros.telefone} tamanhoMaximo={15} desabilitado={carregando} />
+          <CampoTexto rotulo="Telefone (DDD + número)" tipo="tel" valor={dados.telefone} aoMudar={mudar('telefone')} filtro={mascaraTelefone} placeholder="(18) 3916-2262" erro={erros.telefone} tamanhoMaximo={15} desabilitado={carregando} />
           <CampoTexto rotulo="E-mail" tipo="email" valor={dados.email} aoMudar={mudar('email')} erro={erros.email} tamanhoMaximo={60} desabilitado={carregando} />
         </Box>
 
